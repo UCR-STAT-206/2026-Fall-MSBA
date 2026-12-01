@@ -3816,7 +3816,7 @@
     "href": "notes/module10/sql.html#the-nycflights13-datasets",
     "title": "Introdution to SQL",
     "section": "The nycflights13 datasets",
-    "text": "The nycflights13 datasets\nThe Python nycflights13 data package provides the same data as the R nycflights13 package.\n\n\n\n\n\nA version of the data has been posted on Canvas. Below is an example of how to load the data.\n\n# Install the package if needed (use a separate envrionment!):\n# pip install nycflights13\nfrom nycflights13 import flights\nfrom nycflights13 import weather\nfrom nycflights13 import airlines\nfrom nycflights13 import airports\nfrom nycflights13 import planes",
+    "text": "The nycflights13 datasets\nThe Python nycflights13 data package provides the same data as the R nycflights13 package.\n\n\n\n\n\n\nA version of the data has been posted on Canvas.\nAn SQL database for U.S. Bureau of Transportation Statistics Airline On-Time Performance data is available here: https://github.com/beanumber/airlines.",
     "crumbs": [
       "Module 10 (Data Technologies)",
       "Databases, SQL, and DuckDB"
@@ -3849,73 +3849,62 @@
     "href": "notes/module10/sql.html#building-a-database",
     "title": "Introdution to SQL",
     "section": "Building a database",
-    "text": "Building a database\nAdd nycflights13 tables to our sqlite database.\n\nDROP TABLE IF EXISTS flights\n--persist flights\n\n\nThe DROP TABLE statement is used to drop an existing table in a database. Note that flights is a Python variable here.\nThe --persist argument is used to create a new table in our database, using the contents of the provided DataFrame.\n\n\nDROP TABLE IF EXISTS weather\n--persist weather\n\n\nDROP TABLE IF EXISTS airlines\n--persist airlines\n\n\nDROP TABLE IF EXISTS airports\n--persist airports\n\n\nDROP TABLE IF EXISTS planes\n--persist planes\n\nNote that you may use multiple SQL statements inside a single cell, but you will only see any query results from the last of them, so this really only makes sense for statements with no output. In the following cell, we list the name of every table in our database, sqlite_master.\n\n%\nSELECT \n    name\nFROM \n    sqlite_master\nWHERE \n    type ='table' AND \n    name NOT LIKE 'sqlite_%'\n\nIf you replace name above with *, you will be able to see every column in the database schema.\n\ntype : index or table.\nname : index or table name\ntbl_name : Name of the table\nrootpage : internal information to SQLite.\nsql : The SQL statement which would create the given table.",
+    "text": "Building a database\nAdd nycflights13 tables to our sqlite database.\nDROP TABLE IF EXISTS flights\nCREATE TABLE flights AS FROM read_csv('flights.csv')\nThe DROP TABLE statement is used to drop an existing table in a database. Note that flights is a Python variable here.\nDROP TABLE IF EXISTS weather\nCREATE TABLE weather AS FROM read_csv('weather.csv')\nDROP TABLE IF EXISTS airlines\nCREATE TABLE airlines AS FROM read_csv('airlines.csv')\nDROP TABLE IF EXISTS airports\nCREATE TABLE airports AS FROM read_csv('airports.csv')\nDROP TABLE IF EXISTS planes\nCREATE TABLE planes AS FROM read_csv('planes.csv')",
     "crumbs": [
       "Module 10 (Data Technologies)",
       "Databases, SQL, and DuckDB"
     ]
   },
   {
-    "objectID": "notes/module10/sql.html#select-statement",
-    "href": "notes/module10/sql.html#select-statement",
+    "objectID": "notes/module10/sql.html#select-clause",
+    "href": "notes/module10/sql.html#select-clause",
     "title": "Introdution to SQL",
-    "section": "SELECT statement",
-    "text": "SELECT statement\nSELECT columns or computations\n  FROM table\n  WHERE condition\n  GROUP BY columns\n  HAVING condition\n  ORDER BY column [ASC | DESC]\n  LIMIT offset, count;\n\n# All columns from table `flights`\nSELECT * FROM flights\n\n\n# First five records from table `flights` \nSELECT * FROM flights LIMIT 5\n\n\n# All columns from table `flights` by ascending value of `arr_delay`\nSELECT * FROM flights ORDER BY arr_delay;\n\n\n# by descending value of `arr_delay`\nSELECT * FROM flights ORDER BY arr_delay DESC;\n\n\n# worst arrival delayed 10 flights\nSELECT * FROM flights ORDER BY arr_delay DESC LIMIT 10\n\n\nSELECT origin, dest, arr_delay, dep_delay\n  FROM flights\n  WHERE arr_delay &gt; 120 AND dep_delay &lt;= 0;\n\nThe following is an example that performs computations:\n\n%\nSELECT distance, air_time, distance/air_time AS speed \n  FROM flights\n  ORDER BY speed DESC LIMIT 10;\n\n\nAggregation of records with GROUP BY\nPre-aggregation selection with WHERE\nPost-aggregation selection with HAVING\n\n\nSELECT dest, AVG(arr_delay) AS mean_arr_delay \n  FROM flights\n  WHERE arr_delay &gt; 0\n  GROUP BY dest\n  HAVING mean_arr_delay &gt; 60;",
+    "section": "SELECT clause",
+    "text": "SELECT clause\nSELECT columns or computations\n  FROM table\n  WHERE condition\n  GROUP BY columns\n  HAVING condition\n  ORDER BY column [ASC | DESC]\n  LIMIT offset, count;\n# All columns from table `flights`\nSELECT * FROM flights\n# First five records from table `flights` \nSELECT * FROM flights LIMIT 5\n# All columns from table `flights` by ascending value of `arr_delay`\nSELECT * FROM flights ORDER BY arr_delay;\n# by descending value of `arr_delay`\nSELECT * FROM flights ORDER BY arr_delay DESC;\n# worst arrival delayed 10 flights\nSELECT * FROM flights ORDER BY arr_delay DESC LIMIT 10\nSELECT origin, dest, arr_delay, dep_delay\n  FROM flights\n  WHERE arr_delay &gt; 120 AND dep_delay &lt;= 0;",
     "crumbs": [
       "Module 10 (Data Technologies)",
       "Databases, SQL, and DuckDB"
     ]
   },
   {
-    "objectID": "notes/module10/sql.html#join-statement",
-    "href": "notes/module10/sql.html#join-statement",
+    "objectID": "notes/module10/sql.html#where-clause",
+    "href": "notes/module10/sql.html#where-clause",
     "title": "Introdution to SQL",
-    "section": "JOIN statement",
-    "text": "JOIN statement\n\nSELECT * FROM x INNER JOIN y USING (z)\nSELECT * FROM x LEFT OUTER JOIN y USING (z)\nSELECT * FROM x RIGHT OUTER JOIN y USING (z)\nSELECT * FROM x FULL OUTER JOIN y USING (z)\n\nThe USING (z) clause can be replaced by\n\nThe ON x.z == y.z clause, which allow different key column names, and records (from right table) will be filtered before joining\nThe WHERE x.z == y.z clause, where records will be filtered after join has taken place.\n\n\n%\nSELECT year, month, day, carrier, flight\n  FROM flights INNER JOIN airlines\n  USING(carrier);\n\n\nSELECT year, month, day, carrier, flight, origin, dest\n  FROM flights\n  INNER JOIN airports\n    ON flights.dest == airports.faa \n  WHERE flights.origin == \"JFK\"\n    AND airports.tz &lt;= -8;",
+    "section": "WHERE clause",
+    "text": "WHERE clause\nWHERE condition(s)\nUsed to filter data and applies before an aggregation.\n\nSupports comparison operators, arithmetic expressions, logical operations, and NULL values.\nMultiple conditions can be specified using AND and OR for conjunctions.\nCheck for equality with = operator; other comparison operators match their usual semantics.\nYou can work with numeric formats directly: arr_delay &gt; 120 and arr_delay &gt; 120.0 both work.\nComparisons involving strings require quotes; e.g. origin = 'LGA'.\n\nSELECT *\n  FROM flights\n  WHERE dest = LAX\n  LIMIT 5;\nSELECT *\n  FROM flights\n  WHERE carrier = UA AND month &gt;= 10\n  LIMIT 5;\nSELECT *\n  FROM flights\n  WHERE dep_delay IS NULL OR arr_delay IS NULL;\nSELECT *\n  FROM flights\n  WHERE dep_delay IS NOT NULL AND arr_delay IS NOT NULL;",
     "crumbs": [
       "Module 10 (Data Technologies)",
       "Databases, SQL, and DuckDB"
     ]
   },
   {
-    "objectID": "notes/module10/sql.html#select-statement-1",
-    "href": "notes/module10/sql.html#select-statement-1",
+    "objectID": "notes/module10/sql.html#group-by-clause",
+    "href": "notes/module10/sql.html#group-by-clause",
     "title": "Introdution to SQL",
-    "section": "SELECT statement",
-    "text": "SELECT statement\nSELECT * \n  FROM flights;\n\nflights\n\nSELECT origin, dest\n  FROM flights\n  LIMIT 5;\n\nflights[['origin', 'dest']].head(5)\n\nSELECT * \n  FROM flights \n  ORDER BY arr_delay DESC \n  LIMIT 10;\n\nflights.nlargest(10, columns='arr_delay')\n\n\nflights.sort_values(['arr_delay'], ascending=False).head(10)",
+    "section": "GROUP BY clause",
+    "text": "GROUP BY clause\nGROUP BY identifier(s)\nIntended for aggregation operations. The following is an example that performs a few basic computations:\nSELECT distance, air_time, distance/air_time AS speed \n  FROM flights\n  ORDER BY speed DESC LIMIT 10;\n\nAggregation of records with GROUP BY\nPre-aggregation selection with WHERE\nPost-aggregation selection with HAVING\n\nSELECT dest, AVG(arr_delay) AS mean_arr_delay \n  FROM flights\n  WHERE arr_delay &gt; 0\n  GROUP BY dest\n  HAVING mean_arr_delay &gt; 60;",
     "crumbs": [
       "Module 10 (Data Technologies)",
       "Databases, SQL, and DuckDB"
     ]
   },
   {
-    "objectID": "notes/module10/sql.html#where-statement",
-    "href": "notes/module10/sql.html#where-statement",
+    "objectID": "notes/module10/sql.html#join-clause",
+    "href": "notes/module10/sql.html#join-clause",
     "title": "Introdution to SQL",
-    "section": "WHERE statement",
-    "text": "WHERE statement\nSELECT *\n  FROM flights\n  WHERE dest = LAX\n  LIMIT 5;\n\nflights[ flights['dest'] == 'LAX' ].head(5)\n\nSELECT *\n  FROM flights\n  WHERE carrier = UA AND month &gt;= 10\n  LIMIT 5;\n\nflights [ (flights['carrier'] == 'UA') & (flights['month'] &gt;= 10) ].head(5)\n\nSELECT *\n  FROM flights\n  WHERE dep_delay IS NULL OR arr_delay IS NULL;\nNULL checking is done using the Pandas notnull() and isnull() functions.\n\nflights[ flights['dep_delay'].isnull() | flights['arr_delay'].isnull() ]\n\nSELECT *\n  FROM flights\n  WHERE dep_delay IS NOT NULL AND arr_delay IS NOT NULL;\n\nflights[ flights['dep_delay'].notnull() & flights['arr_delay'].notnull() ]",
+    "section": "JOIN clause",
+    "text": "JOIN clause\nSELECT * FROM x INNER JOIN y USING (z)\nSELECT * FROM x LEFT OUTER JOIN y USING (z)\nSELECT * FROM x RIGHT OUTER JOIN y USING (z)\nSELECT * FROM x FULL OUTER JOIN y USING (z)\nThe USING (z) clause can be replaced by\n\nThe ON x.z == y.z clause, which allow different key column names, and records (from right table) will be filtered before joining\nThe WHERE x.z == y.z clause, where records will be filtered after join has taken place.\n\nSELECT year, month, day, carrier, flight\n  FROM flights INNER JOIN airlines\n  USING(carrier);\nSELECT year, month, day, carrier, flight, origin, dest\n  FROM flights\n  INNER JOIN airports\n    ON flights.dest == airports.faa \n  WHERE flights.origin == \"JFK\"\n    AND airports.tz &lt;= -8;",
     "crumbs": [
       "Module 10 (Data Technologies)",
       "Databases, SQL, and DuckDB"
     ]
   },
   {
-    "objectID": "notes/module10/sql.html#groupby-statement",
-    "href": "notes/module10/sql.html#groupby-statement",
+    "objectID": "notes/module10/sql.html#example-combining-flights-and-weather",
+    "href": "notes/module10/sql.html#example-combining-flights-and-weather",
     "title": "Introdution to SQL",
-    "section": "GROUPBY statement",
-    "text": "GROUPBY statement\nSELECT count(*)\n  FROM flights\n  GROUP BY dest\n\nflights.groupby('dest').size()\n\nNotice that in the pandas code we used size() and not count(). This is because count() applies the function to each column, returning the number of not null records within each.\n\nflights.groupby('dest').count()\n\nSELECT dest, AVG(arr_delay)\n  FROM flights\n  GROUP BY dest\n\nflights.groupby('dest').agg({'arr_delay': np.mean})\n\n\nflights.groupby('dest').agg({'arr_delay': np.mean}).reset_index()\n\n\nflights.groupby('dest') \\\n  .agg({'arr_delay': np.mean}) \\\n  .reset_index() \\\n  .sort_values('arr_delay', ascending = 0)\n\n\nflights.groupby('dest').mean(numeric_only = True)",
-    "crumbs": [
-      "Module 10 (Data Technologies)",
-      "Databases, SQL, and DuckDB"
-    ]
-  },
-  {
-    "objectID": "notes/module10/sql.html#join-statement-1",
-    "href": "notes/module10/sql.html#join-statement-1",
-    "title": "Introdution to SQL",
-    "section": "JOIN statement",
-    "text": "JOIN statement\nSELECT * FROM x INNER JOIN y USING (z)\nSELECT * FROM x LEFT OUTER JOIN y USING (z)\nSELECT * FROM x RIGHT OUTER JOIN y USING (z)\nSELECT * FROM x FULL OUTER JOIN y USING (z)\nSee this page in the documentation.\n\npandas.merge(left, right, how='inner', \n             on=None, left_on=None, right_on=None,\n             left_index=False, right_index=False, \n             sort=True) \n\nSELECT *\n  FROM flights \n  INNER JOIN airlines\n  USING carrier \n\npd.merge(flights, airlines, on='carrier')\n\nSELECT *\n  FROM flights\n  LEFT OUTER JOIN airports\n  ON flights.origin = airports.faa;\n\npd.merge(flights, airports, how='left', left_on='origin', right_on='faa')",
+    "section": "Example: Combining flights and weather",
+    "text": "Example: Combining flights and weather\nOur goal is to derive a table to help correlate daily weather patterns with flight delays. To accomplish this, we:\n\nObtain a daily summary of the hourly weather data. We will just use the maximum precipitation (precip).\nSave the weather summary as a new daily table.\nMerge flights and daily.\n\nSELECT origin, month, day, MAX(precip) as precip\n  FROM weather\n  GROUP BY origin, month, day\nThis creates a small table in which precip is summarized over a 24-hour window for each day in the data. We don’t include year since the data are all from 2013.\nThe query above merely retrieves the table. We need to save it as a separate object in our database Composing a CREATE TABLE statement with the SELECT statement accomplishes this:\nCREATE TABLE daily AS\n  SELECT origin, month, day, MAX(precip) as precip\n    FROM weather\n    GROUP BY origin, month, day\n    ORDER BY month, day\nBoth tables have similar names so the merge operation can be done with a LEFT JOIN:\nSELECT *\n  FROM flights\n  LEFT OUTER JOIN daily\n  USING (origin, month, day)\n\nThe LEFT JOIN, as written, keeps rows from the flights table.\n\nIf weather information is missing for a particular flight, then the new attributes are populated with NULL values.\n\nAn INNER JOIN may silently drop flights without any matching weather data.\n\nThis may be what we want in the end, but it is good practice to check the dropped values first.\n\n\nThe result can be exported as follows:\nCOPY (\n  SELECT *\n    FROM flights LEFT OUTER JOIN daily\n    USING (origin)\n) TO 'output.csv' (HEADER, DELIMITER ',')",
     "crumbs": [
       "Module 10 (Data Technologies)",
       "Databases, SQL, and DuckDB"

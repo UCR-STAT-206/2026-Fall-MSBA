@@ -648,13 +648,11 @@ window.Quarto = {
   </ul></li>
   <li><a href="#what-is-duckdb" id="toc-what-is-duckdb" class="nav-link" data-scroll-target="#what-is-duckdb">What is DuckDB?</a></li>
   <li><a href="#building-a-database" id="toc-building-a-database" class="nav-link" data-scroll-target="#building-a-database">Building a database</a></li>
-  <li><a href="#select-statement" id="toc-select-statement" class="nav-link" data-scroll-target="#select-statement"><code>SELECT</code> statement</a></li>
-  <li><a href="#join-statement" id="toc-join-statement" class="nav-link" data-scroll-target="#join-statement"><code>JOIN</code> statement</a></li>
-  <li><a href="#select-statement-1" id="toc-select-statement-1" class="nav-link" data-scroll-target="#select-statement-1"><code>SELECT</code> statement</a></li>
-  <li><a href="#where-statement" id="toc-where-statement" class="nav-link" data-scroll-target="#where-statement"><code>WHERE</code> statement</a></li>
-  <li><a href="#groupby-statement" id="toc-groupby-statement" class="nav-link" data-scroll-target="#groupby-statement"><code>GROUPBY</code> statement</a></li>
-  <li><a href="#join-statement-1" id="toc-join-statement-1" class="nav-link" data-scroll-target="#join-statement-1"><code>JOIN</code> statement</a></li>
-  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  <li><a href="#select-clause" id="toc-select-clause" class="nav-link" data-scroll-target="#select-clause"><code>SELECT</code> clause</a></li>
+  <li><a href="#where-clause" id="toc-where-clause" class="nav-link" data-scroll-target="#where-clause"><code>WHERE</code> clause</a></li>
+  <li><a href="#group-by-clause" id="toc-group-by-clause" class="nav-link" data-scroll-target="#group-by-clause"><code>GROUP BY</code> clause</a></li>
+  <li><a href="#join-clause" id="toc-join-clause" class="nav-link" data-scroll-target="#join-clause"><code>JOIN</code> clause</a></li>
+  <li><a href="#example-combining-flights-and-weather" id="toc-example-combining-flights-and-weather" class="nav-link" data-scroll-target="#example-combining-flights-and-weather">Example: Combining <code>flights</code> and <code>weather</code></a></li>
   </ul>
 </nav>
     </div>
@@ -695,16 +693,10 @@ window.Quarto = {
 <p><img src="assets/relational-nycflights.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
 </figure>
 </div>
-<p>A version of the data has been posted on Canvas. Below is an example of how to load the data.</p>
-<div id="44e57ca9" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="co"># Install the package if needed (use a separate envrionment!):</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="co"># pip install nycflights13</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="im">from</span> nycflights13 <span class="im">import</span> flights</span>
-<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a><span class="im">from</span> nycflights13 <span class="im">import</span> weather</span>
-<span id="cb1-5"><a href="#cb1-5" aria-label="5"></a><span class="im">from</span> nycflights13 <span class="im">import</span> airlines</span>
-<span id="cb1-6"><a href="#cb1-6" aria-label="6"></a><span class="im">from</span> nycflights13 <span class="im">import</span> airports</span>
-<span id="cb1-7"><a href="#cb1-7" aria-label="7"></a><span class="im">from</span> nycflights13 <span class="im">import</span> planes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<ul>
+<li>A version of the data has been posted on Canvas.</li>
+<li>An SQL database for <a href="https://transborder.bts.gov/programs/international/transborder/TBDR_BC/TBDR_BC_Index.html">U.S. Bureau of Transportation Statistics Airline On-Time Performance</a> data is available here: <a href="https://github.com/beanumber/airlines">https://github.com/beanumber/airlines</a>.</li>
+</ul>
 </section>
 <section id="what-is-sql" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-sql">What is SQL?</h2>
@@ -717,7 +709,7 @@ window.Quarto = {
 <p>The <em>relational</em> aspect is due to the theoretical foundations of SQL and other database query languages: It uses <strong>relational algebra</strong> to define various operations on <strong>relations</strong>, which in turn are defined in terms of <strong>tuples</strong> and <strong>attributes</strong>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/Relational_database_terms.svg.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="400"></p>
+<p><img src="assets/Relational_database_terms.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="400"></p>
 </figure>
 </div>
 <p>Formally:</p>
@@ -754,52 +746,20 @@ window.Quarto = {
 <section id="building-a-database" class="level2">
 <h2 class="anchored" data-anchor-id="building-a-database">Building a database</h2>
 <p>Add <code>nycflights13</code> tables to our sqlite database.</p>
-<div id="63d0758a" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>DROP TABLE IF EXISTS flights</span>
-<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a><span class="op">--</span>persist flights</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<ul>
-<li>The <code>DROP TABLE</code> statement is used to drop an existing table in a database. Note that <code>flights</code> is a Python variable here.</li>
-<li>The <code>--persist</code> argument is used to create a new table in our database, using the contents of the provided <code>DataFrame</code>.</li>
-</ul>
-<div id="0a0c0275" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a>DROP TABLE IF EXISTS weather</span>
-<span id="cb3-2"><a href="#cb3-2" aria-label="2"></a><span class="op">--</span>persist weather</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="7840d130" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>DROP TABLE IF EXISTS airlines</span>
-<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a><span class="op">--</span>persist airlines</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="7e5ce402" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a>DROP TABLE IF EXISTS airports</span>
-<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a><span class="op">--</span>persist airports</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="8d35453e" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a>DROP TABLE IF EXISTS planes</span>
-<span id="cb6-2"><a href="#cb6-2" aria-label="2"></a><span class="op">--</span>persist planes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Note that you may use multiple SQL statements inside a single cell, but you will only see any query results from the last of them, so this really only makes sense for statements with no output. In the following cell, we list the <em>name</em> of every table in our database, <code>sqlite_master</code>.</p>
-<div id="db751a43" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a><span class="op">%</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-label="2"></a>SELECT </span>
-<span id="cb7-3"><a href="#cb7-3" aria-label="3"></a>    name</span>
-<span id="cb7-4"><a href="#cb7-4" aria-label="4"></a>FROM </span>
-<span id="cb7-5"><a href="#cb7-5" aria-label="5"></a>    sqlite_master</span>
-<span id="cb7-6"><a href="#cb7-6" aria-label="6"></a>WHERE </span>
-<span id="cb7-7"><a href="#cb7-7" aria-label="7"></a>    <span class="bu">type</span> <span class="op">=</span><span class="st">'table'</span> AND </span>
-<span id="cb7-8"><a href="#cb7-8" aria-label="8"></a>    name NOT LIKE <span class="st">'sqlite_%'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>If you replace <code>name</code> above with <code>*</code>, you will be able to see every column in the database <em>schema</em>.</p>
-<ul>
-<li><code>type</code> : <code>index</code> or <code>table</code>.</li>
-<li><code>name</code> : <code>index</code> or <code>table</code> name</li>
-<li><code>tbl_name</code> : Name of the <code>table</code></li>
-<li><code>rootpage</code> : internal information to SQLite.</li>
-<li><code>sql</code> : The SQL statement which would create the given table.</li>
-</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a>DROP TABLE IF EXISTS flights</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a>CREATE TABLE flights AS FROM read_csv('flights.csv')</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>DROP TABLE</code> statement is used to drop an existing table in a database. Note that <code>flights</code> is a Python variable here.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>DROP TABLE IF EXISTS weather</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a>CREATE TABLE weather AS FROM read_csv('weather.csv')</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a>DROP TABLE IF EXISTS airlines</span>
+<span id="cb3-2"><a href="#cb3-2" aria-label="2"></a>CREATE TABLE airlines AS FROM read_csv('airlines.csv')</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>DROP TABLE IF EXISTS airports</span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a>CREATE TABLE airports AS FROM read_csv('airports.csv')</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a>DROP TABLE IF EXISTS planes</span>
+<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a>CREATE TABLE planes AS FROM read_csv('planes.csv')</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="select-statement" class="level2">
-<h2 class="anchored" data-anchor-id="select-statement"><code>SELECT</code> statement</h2>
+<section id="select-clause" class="level2">
+<h2 class="anchored" data-anchor-id="select-clause"><code>SELECT</code> clause</h2>
 <pre><code>SELECT columns or computations
   FROM table
   WHERE condition
@@ -807,218 +767,124 @@ window.Quarto = {
   HAVING condition
   ORDER BY column [ASC | DESC]
   LIMIT offset, count;</code></pre>
-<div id="55c47356" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a><span class="co"># All columns from table `flights`</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-label="2"></a>SELECT <span class="op">*</span> FROM flights</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="70b1bce4" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-label="1"></a><span class="co"># First five records from table `flights` </span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-label="2"></a>SELECT <span class="op">*</span> FROM flights LIMIT <span class="dv">5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="b0abfe96" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-label="1"></a><span class="co"># All columns from table `flights` by ascending value of `arr_delay`</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-label="2"></a>SELECT <span class="op">*</span> FROM flights ORDER BY arr_delay<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="6b980962" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-label="1"></a><span class="co"># by descending value of `arr_delay`</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-label="2"></a>SELECT <span class="op">*</span> FROM flights ORDER BY arr_delay DESC<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="00d26b0a" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-label="1"></a><span class="co"># worst arrival delayed 10 flights</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-label="2"></a>SELECT <span class="op">*</span> FROM flights ORDER BY arr_delay DESC LIMIT <span class="dv">10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="8f3df2be" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-label="1"></a>SELECT origin, dest, arr_delay, dep_delay</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a># All columns from table `flights`</span>
+<span id="cb7-2"><a href="#cb7-2" aria-label="2"></a>SELECT * FROM flights</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb8-1"><a href="#cb8-1" aria-label="1"></a># First five records from table `flights` </span>
+<span id="cb8-2"><a href="#cb8-2" aria-label="2"></a>SELECT * FROM flights LIMIT 5</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a># All columns from table `flights` by ascending value of `arr_delay`</span>
+<span id="cb9-2"><a href="#cb9-2" aria-label="2"></a>SELECT * FROM flights ORDER BY arr_delay;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb10-1"><a href="#cb10-1" aria-label="1"></a># by descending value of `arr_delay`</span>
+<span id="cb10-2"><a href="#cb10-2" aria-label="2"></a>SELECT * FROM flights ORDER BY arr_delay DESC;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb11-1"><a href="#cb11-1" aria-label="1"></a># worst arrival delayed 10 flights</span>
+<span id="cb11-2"><a href="#cb11-2" aria-label="2"></a>SELECT * FROM flights ORDER BY arr_delay DESC LIMIT 10</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb12-1"><a href="#cb12-1" aria-label="1"></a>SELECT origin, dest, arr_delay, dep_delay</span>
+<span id="cb12-2"><a href="#cb12-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb12-3"><a href="#cb12-3" aria-label="3"></a>  WHERE arr_delay &gt; 120 AND dep_delay &lt;= 0;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="where-clause" class="level2">
+<h2 class="anchored" data-anchor-id="where-clause"><code>WHERE</code> clause</h2>
+<pre><code>WHERE condition(s)</code></pre>
+<p>Used to filter data and applies <em>before</em> an aggregation.</p>
+<ul>
+<li>Supports comparison operators, arithmetic expressions, logical operations, and <code>NULL</code> values.</li>
+<li>Multiple conditions can be specified using <code>AND</code> and <code>OR</code> for conjunctions.</li>
+<li>Check for equality with <code>=</code> operator; other comparison operators match their usual semantics.</li>
+<li>You can work with numeric formats directly: <code>arr_delay &gt; 120</code> and <code>arr_delay &gt; 120.0</code> both work.</li>
+<li>Comparisons involving strings require quotes; e.g.&nbsp;<code>origin = 'LGA'</code>.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb14-1"><a href="#cb14-1" aria-label="1"></a>SELECT *</span>
 <span id="cb14-2"><a href="#cb14-2" aria-label="2"></a>  FROM flights</span>
-<span id="cb14-3"><a href="#cb14-3" aria-label="3"></a>  WHERE arr_delay <span class="op">&gt;</span> <span class="dv">120</span> AND dep_delay <span class="op">&lt;=</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>The following is an example that performs computations:</p>
-<div id="ec46ae52" class="cell" data-execution_count="14">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-label="1"></a><span class="op">%</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-label="2"></a>SELECT distance, air_time, distance<span class="op">/</span>air_time AS speed </span>
-<span id="cb15-3"><a href="#cb15-3" aria-label="3"></a>  FROM flights</span>
-<span id="cb15-4"><a href="#cb15-4" aria-label="4"></a>  ORDER BY speed DESC LIMIT <span class="dv">10</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<span id="cb14-3"><a href="#cb14-3" aria-label="3"></a>  WHERE dest = LAX</span>
+<span id="cb14-4"><a href="#cb14-4" aria-label="4"></a>  LIMIT 5;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb15-1"><a href="#cb15-1" aria-label="1"></a>SELECT *</span>
+<span id="cb15-2"><a href="#cb15-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb15-3"><a href="#cb15-3" aria-label="3"></a>  WHERE carrier = UA AND month &gt;= 10</span>
+<span id="cb15-4"><a href="#cb15-4" aria-label="4"></a>  LIMIT 5;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb16-1"><a href="#cb16-1" aria-label="1"></a>SELECT *</span>
+<span id="cb16-2"><a href="#cb16-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb16-3"><a href="#cb16-3" aria-label="3"></a>  WHERE dep_delay IS NULL OR arr_delay IS NULL;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb17-1"><a href="#cb17-1" aria-label="1"></a>SELECT *</span>
+<span id="cb17-2"><a href="#cb17-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb17-3"><a href="#cb17-3" aria-label="3"></a>  WHERE dep_delay IS NOT NULL AND arr_delay IS NOT NULL;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="group-by-clause" class="level2">
+<h2 class="anchored" data-anchor-id="group-by-clause"><code>GROUP BY</code> clause</h2>
+<pre><code>GROUP BY identifier(s)</code></pre>
+<p>Intended for aggregation operations. The following is an example that performs a few basic computations:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb19-1"><a href="#cb19-1" aria-label="1"></a>SELECT distance, air_time, distance/air_time AS speed </span>
+<span id="cb19-2"><a href="#cb19-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb19-3"><a href="#cb19-3" aria-label="3"></a>  ORDER BY speed DESC LIMIT 10;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Aggregation of records with <code>GROUP BY</code></li>
 <li>Pre-aggregation selection with <code>WHERE</code></li>
 <li>Post-aggregation selection with <code>HAVING</code></li>
 </ul>
-<div id="a826eb04" class="cell" data-execution_count="15">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-label="1"></a>SELECT dest, AVG(arr_delay) AS mean_arr_delay </span>
-<span id="cb16-2"><a href="#cb16-2" aria-label="2"></a>  FROM flights</span>
-<span id="cb16-3"><a href="#cb16-3" aria-label="3"></a>  WHERE arr_delay <span class="op">&gt;</span> <span class="dv">0</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-label="4"></a>  GROUP BY dest</span>
-<span id="cb16-5"><a href="#cb16-5" aria-label="5"></a>  HAVING mean_arr_delay <span class="op">&gt;</span> <span class="dv">60</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb20-1"><a href="#cb20-1" aria-label="1"></a>SELECT dest, AVG(arr_delay) AS mean_arr_delay </span>
+<span id="cb20-2"><a href="#cb20-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb20-3"><a href="#cb20-3" aria-label="3"></a>  WHERE arr_delay &gt; 0</span>
+<span id="cb20-4"><a href="#cb20-4" aria-label="4"></a>  GROUP BY dest</span>
+<span id="cb20-5"><a href="#cb20-5" aria-label="5"></a>  HAVING mean_arr_delay &gt; 60;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="join-statement" class="level2">
-<h2 class="anchored" data-anchor-id="join-statement"><code>JOIN</code> statement</h2>
-<div class="markdown cell">
+<section id="join-clause" class="level2">
+<h2 class="anchored" data-anchor-id="join-clause"><code>JOIN</code> clause</h2>
 <pre><code>SELECT * FROM x INNER JOIN y USING (z)
 SELECT * FROM x LEFT OUTER JOIN y USING (z)
 SELECT * FROM x RIGHT OUTER JOIN y USING (z)
 SELECT * FROM x FULL OUTER JOIN y USING (z)</code></pre>
-</div>
 <p>The <code>USING (z)</code> clause can be replaced by</p>
 <ul>
 <li>The <code>ON x.z == y.z</code> clause, which allow different key column names, and records (from right table) will be filtered before joining</li>
 <li>The <code>WHERE x.z == y.z</code> clause, where records will be filtered after join has taken place.</li>
 </ul>
-<div id="02f44d95" class="cell" data-execution_count="16">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-label="1"></a><span class="op">%</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-label="2"></a>SELECT year, month, day, carrier, flight</span>
-<span id="cb18-3"><a href="#cb18-3" aria-label="3"></a>  FROM flights INNER JOIN airlines</span>
-<span id="cb18-4"><a href="#cb18-4" aria-label="4"></a>  USING(carrier)<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="2de45b26" class="cell" data-execution_count="17">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-label="1"></a>SELECT year, month, day, carrier, flight, origin, dest</span>
-<span id="cb19-2"><a href="#cb19-2" aria-label="2"></a>  FROM flights</span>
-<span id="cb19-3"><a href="#cb19-3" aria-label="3"></a>  INNER JOIN airports</span>
-<span id="cb19-4"><a href="#cb19-4" aria-label="4"></a>    ON flights.dest <span class="op">==</span> airports.faa </span>
-<span id="cb19-5"><a href="#cb19-5" aria-label="5"></a>  WHERE flights.origin <span class="op">==</span> <span class="st">"JFK"</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-label="6"></a>    AND airports.tz <span class="op">&lt;=</span> <span class="op">-</span><span class="dv">8</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb22-1"><a href="#cb22-1" aria-label="1"></a>SELECT year, month, day, carrier, flight</span>
+<span id="cb22-2"><a href="#cb22-2" aria-label="2"></a>  FROM flights INNER JOIN airlines</span>
+<span id="cb22-3"><a href="#cb22-3" aria-label="3"></a>  USING(carrier);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb23-1"><a href="#cb23-1" aria-label="1"></a>SELECT year, month, day, carrier, flight, origin, dest</span>
+<span id="cb23-2"><a href="#cb23-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb23-3"><a href="#cb23-3" aria-label="3"></a>  INNER JOIN airports</span>
+<span id="cb23-4"><a href="#cb23-4" aria-label="4"></a>    ON flights.dest == airports.faa </span>
+<span id="cb23-5"><a href="#cb23-5" aria-label="5"></a>  WHERE flights.origin == "JFK"</span>
+<span id="cb23-6"><a href="#cb23-6" aria-label="6"></a>    AND airports.tz &lt;= -8;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="select-statement-1" class="level2">
-<h2 class="anchored" data-anchor-id="select-statement-1"><code>SELECT</code> statement</h2>
-<pre><code>SELECT * 
-  FROM flights;</code></pre>
-<div id="9d9bec1a" class="cell" data-execution_count="18">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-label="1"></a>flights</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT origin, dest
-  FROM flights
-  LIMIT 5;</code></pre>
-<div id="055ae403" class="cell" data-execution_count="19">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-label="1"></a>flights[[<span class="st">'origin'</span>, <span class="st">'dest'</span>]].head(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT * 
-  FROM flights 
-  ORDER BY arr_delay DESC 
-  LIMIT 10;</code></pre>
-<div id="c50c90e6" class="cell" data-execution_count="20">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a>flights.nlargest(<span class="dv">10</span>, columns<span class="op">=</span><span class="st">'arr_delay'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="50652857" class="cell" data-execution_count="21">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-label="1"></a>flights.sort_values([<span class="st">'arr_delay'</span>], ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="where-statement" class="level2">
-<h2 class="anchored" data-anchor-id="where-statement"><code>WHERE</code> statement</h2>
-<pre><code>SELECT *
-  FROM flights
-  WHERE dest = LAX
-  LIMIT 5;</code></pre>
-<div id="1b190324" class="cell" data-execution_count="22">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-label="1"></a>flights[ flights[<span class="st">'dest'</span>] <span class="op">==</span> <span class="st">'LAX'</span> ].head(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT *
-  FROM flights
-  WHERE carrier = UA AND month &gt;= 10
-  LIMIT 5;</code></pre>
-<div id="b3b96d03" class="cell" data-execution_count="23">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-label="1"></a>flights [ (flights[<span class="st">'carrier'</span>] <span class="op">==</span> <span class="st">'UA'</span>) <span class="op">&amp;</span> (flights[<span class="st">'month'</span>] <span class="op">&gt;=</span> <span class="dv">10</span>) ].head(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT *
-  FROM flights
-  WHERE dep_delay IS NULL OR arr_delay IS NULL;</code></pre>
-<p><code>NULL</code> checking is done using the Pandas <code>notnull()</code> and <code>isnull()</code> functions.</p>
-<div id="4766ac01" class="cell" data-execution_count="24">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-label="1"></a>flights[ flights[<span class="st">'dep_delay'</span>].isnull() <span class="op">|</span> flights[<span class="st">'arr_delay'</span>].isnull() ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT *
-  FROM flights
-  WHERE dep_delay IS NOT NULL AND arr_delay IS NOT NULL;</code></pre>
-<div id="f05396ec" class="cell" data-execution_count="25">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-label="1"></a>flights[ flights[<span class="st">'dep_delay'</span>].notnull() <span class="op">&amp;</span> flights[<span class="st">'arr_delay'</span>].notnull() ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="groupby-statement" class="level2">
-<h2 class="anchored" data-anchor-id="groupby-statement"><code>GROUPBY</code> statement</h2>
-<pre><code>SELECT count(*)
-  FROM flights
-  GROUP BY dest</code></pre>
-<div id="7ca2435c" class="cell" data-execution_count="26">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-label="1"></a>flights.groupby(<span class="st">'dest'</span>).size()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Notice that in the pandas code we used <code>size()</code> and not <code>count()</code>. This is because <code>count()</code> applies the function to each column, returning the number of not null records within each.</p>
-<div id="e086e529" class="cell" data-execution_count="27">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-label="1"></a>flights.groupby(<span class="st">'dest'</span>).count()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT dest, AVG(arr_delay)
-  FROM flights
-  GROUP BY dest</code></pre>
-<div id="f548d269" class="cell" data-execution_count="28">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-label="1"></a>flights.groupby(<span class="st">'dest'</span>).agg({<span class="st">'arr_delay'</span>: np.mean})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="455d4d89" class="cell" data-execution_count="29">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-label="1"></a>flights.groupby(<span class="st">'dest'</span>).agg({<span class="st">'arr_delay'</span>: np.mean}).reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="84b2a98a" class="cell" data-execution_count="30">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-label="1"></a>flights.groupby(<span class="st">'dest'</span>) <span class="op">\</span></span>
-<span id="cb41-2"><a href="#cb41-2" aria-label="2"></a>  .agg({<span class="st">'arr_delay'</span>: np.mean}) <span class="op">\</span></span>
-<span id="cb41-3"><a href="#cb41-3" aria-label="3"></a>  .reset_index() <span class="op">\</span></span>
-<span id="cb41-4"><a href="#cb41-4" aria-label="4"></a>  .sort_values(<span class="st">'arr_delay'</span>, ascending <span class="op">=</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="ab68b629" class="cell" data-execution_count="31">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-label="1"></a>flights.groupby(<span class="st">'dest'</span>).mean(numeric_only <span class="op">=</span> <span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="join-statement-1" class="level2">
-<h2 class="anchored" data-anchor-id="join-statement-1"><code>JOIN</code> statement</h2>
-<pre><code>SELECT * FROM x INNER JOIN y USING (z)
-SELECT * FROM x LEFT OUTER JOIN y USING (z)
-SELECT * FROM x RIGHT OUTER JOIN y USING (z)
-SELECT * FROM x FULL OUTER JOIN y USING (z)</code></pre>
-<p>See <a href="https://pandas.pydata.org/pandas-docs/stable/merging.html#database-style-dataframe-joining-merging">this</a> page in the documentation.</p>
-<div id="dcb8f898" class="cell" data-execution_count="32">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-label="1"></a>pandas.merge(left, right, how<span class="op">=</span><span class="st">'inner'</span>, </span>
-<span id="cb44-2"><a href="#cb44-2" aria-label="2"></a>             on<span class="op">=</span><span class="va">None</span>, left_on<span class="op">=</span><span class="va">None</span>, right_on<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb44-3"><a href="#cb44-3" aria-label="3"></a>             left_index<span class="op">=</span><span class="va">False</span>, right_index<span class="op">=</span><span class="va">False</span>, </span>
-<span id="cb44-4"><a href="#cb44-4" aria-label="4"></a>             sort<span class="op">=</span><span class="va">True</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT *
-  FROM flights 
-  INNER JOIN airlines
-  USING carrier </code></pre>
-<div id="fcf090ae" class="cell" data-execution_count="33">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-label="1"></a>pd.merge(flights, airlines, on<span class="op">=</span><span class="st">'carrier'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT *
-  FROM flights
-  LEFT OUTER JOIN airports
-  ON flights.origin = airports.faa;</code></pre>
-<div id="98f4141e" class="cell" data-execution_count="34">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-label="1"></a>pd.merge(flights, airports, how<span class="op">=</span><span class="st">'left'</span>, left_on<span class="op">=</span><span class="st">'origin'</span>, right_on<span class="op">=</span><span class="st">'faa'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="examples" class="level1">
-<h1>Examples</h1>
-<pre><code>SELECT dest, AVG(arr_delay) AS mean_arr_delay 
-  FROM flights
-  WHERE arr_delay &gt; 0
-  GROUP BY dest
-  HAVING mean_arr_delay &gt; 60</code></pre>
-<div id="3c9b8c66" class="cell" data-execution_count="35">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-label="1"></a>grouped <span class="op">=</span> flights [ flights[<span class="st">'arr_delay'</span>] <span class="op">&gt;</span> <span class="dv">0</span> ] <span class="op">\</span></span>
-<span id="cb50-2"><a href="#cb50-2" aria-label="2"></a>            .groupby(<span class="st">'dest'</span>) <span class="op">\</span></span>
-<span id="cb50-3"><a href="#cb50-3" aria-label="3"></a>            .agg({<span class="st">'arr_delay'</span>: np.mean}) <span class="op">\</span></span>
-<span id="cb50-4"><a href="#cb50-4" aria-label="4"></a>            .reset_index() <span class="op">\</span></span>
-<span id="cb50-5"><a href="#cb50-5" aria-label="5"></a>            .rename(columns<span class="op">=</span>{<span class="st">'arr_delay'</span>:<span class="st">'mean_arr_delay'</span>})</span>
-<span id="cb50-6"><a href="#cb50-6" aria-label="6"></a>grouped[ grouped[<span class="st">'mean_arr_delay'</span>] <span class="op">&gt;</span> <span class="dv">60</span> ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<pre><code>SELECT year, month, day, carrier, flight, origin, dest
-  FROM flights
-  INNER JOIN airports
-  ON flights.dest == airports.faa 
-  WHERE flights.origin == "JFK" AND airports.tz &lt;= -8;</code></pre>
-<div id="f2ce1893" class="cell" data-execution_count="36">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-label="1"></a>merged <span class="op">=</span> pd.merge(flights, airports, left_on<span class="op">=</span><span class="st">'dest'</span>, right_on<span class="op">=</span><span class="st">'faa'</span>)</span>
-<span id="cb52-2"><a href="#cb52-2" aria-label="2"></a>merged_filtered <span class="op">=</span> merged[ (merged[<span class="st">'origin'</span>] <span class="op">==</span> <span class="st">'JFK'</span>) <span class="op">&amp;</span> (merged[<span class="st">'tz'</span>] <span class="op">&lt;=</span> <span class="op">-</span><span class="dv">8</span>) ]</span>
-<span id="cb52-3"><a href="#cb52-3" aria-label="3"></a>merged_filtered[[<span class="st">'year'</span>, <span class="st">'month'</span>, <span class="st">'day'</span>, <span class="st">'carrier'</span>, <span class="st">'flight'</span>, <span class="st">'origin'</span>, <span class="st">'dest'</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Pandas has a <code>pipe()</code> function that <a href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.pipe.html">makes the code more readable</a>.</p>
+<section id="example-combining-flights-and-weather" class="level2">
+<h2 class="anchored" data-anchor-id="example-combining-flights-and-weather">Example: Combining <code>flights</code> and <code>weather</code></h2>
+<p>Our goal is to derive a table to help correlate daily weather patterns with flight delays. To accomplish this, we:</p>
+<ol type="1">
+<li>Obtain a daily summary of the hourly <code>weather</code> data. We will just use the maximum precipitation (<code>precip</code>).</li>
+<li>Save the weather summary as a new <code>daily</code> table.</li>
+<li>Merge <code>flights</code> and <code>daily</code>.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb24-1"><a href="#cb24-1" aria-label="1"></a>SELECT origin, month, day, MAX(precip) as precip</span>
+<span id="cb24-2"><a href="#cb24-2" aria-label="2"></a>  FROM weather</span>
+<span id="cb24-3"><a href="#cb24-3" aria-label="3"></a>  GROUP BY origin, month, day</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This creates a small table in which <code>precip</code> is summarized over a 24-hour window for each day in the data. We don’t include year since the data are all from 2013.</p>
+<p>The query above merely retrieves the table. We need to save it as a separate object in our database Composing a <code>CREATE TABLE</code> statement with the <code>SELECT</code> statement accomplishes this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a>CREATE TABLE daily AS</span>
+<span id="cb25-2"><a href="#cb25-2" aria-label="2"></a>  SELECT origin, month, day, MAX(precip) as precip</span>
+<span id="cb25-3"><a href="#cb25-3" aria-label="3"></a>    FROM weather</span>
+<span id="cb25-4"><a href="#cb25-4" aria-label="4"></a>    GROUP BY origin, month, day</span>
+<span id="cb25-5"><a href="#cb25-5" aria-label="5"></a>    ORDER BY month, day</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Both tables have similar names so the merge operation can be done with a <code>LEFT JOIN</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb26-1"><a href="#cb26-1" aria-label="1"></a>SELECT *</span>
+<span id="cb26-2"><a href="#cb26-2" aria-label="2"></a>  FROM flights</span>
+<span id="cb26-3"><a href="#cb26-3" aria-label="3"></a>  LEFT OUTER JOIN daily</span>
+<span id="cb26-4"><a href="#cb26-4" aria-label="4"></a>  USING (origin, month, day)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>The <code>LEFT JOIN</code>, as written, keeps rows from the <code>flights</code> table.
+<ul>
+<li>If weather information is missing for a particular flight, then the new attributes are populated with <code>NULL</code> values.</li>
+</ul></li>
+<li>An <code>INNER JOIN</code> may silently drop flights without any matching weather data.
+<ul>
+<li>This may be what we want in the end, but it is good practice to check the dropped values first.</li>
+</ul></li>
+</ul>
+<p>The result can be exported as follows:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource {sql} number-lines code-with-copy"><code class="sourceCode"><span id="cb27-1"><a href="#cb27-1" aria-label="1"></a>COPY (</span>
+<span id="cb27-2"><a href="#cb27-2" aria-label="2"></a>  SELECT *</span>
+<span id="cb27-3"><a href="#cb27-3" aria-label="3"></a>    FROM flights LEFT OUTER JOIN daily</span>
+<span id="cb27-4"><a href="#cb27-4" aria-label="4"></a>    USING (origin)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-label="5"></a>) TO 'output.csv' (HEADER, DELIMITER ',')</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>
