@@ -15,20 +15,8 @@ The Python [nycflights13](https://pypi.org/project/nycflights13/) data package p
 
 ![](assets/relational-nycflights.png){fig-align="center" width="80%"}
 
-A version of the data has been posted on Canvas.
-Below is an example of how to load the data.
-
-```{python}
-#| eval: false
-# Install the package if needed (use a separate envrionment!):
-# pip install nycflights13
-from nycflights13 import flights
-from nycflights13 import weather
-from nycflights13 import airlines
-from nycflights13 import airports
-from nycflights13 import planes
-```
-
+- A version of the data has been posted on Canvas.
+- An SQL database for [U.S. Bureau of Transportation Statistics Airline On-Time Performance](https://transborder.bts.gov/programs/international/transborder/TBDR_BC/TBDR_BC_Index.html) data is available here: [https://github.com/beanumber/airlines](https://github.com/beanumber/airlines).
 
 ## What is SQL?
 
@@ -42,7 +30,7 @@ For example, the `airports` table relates to the `flights` table in terms of the
 
 The *relational* aspect is due to the theoretical foundations of SQL and other database query languages: It uses **relational algebra** to define various operations on **relations**, which in turn are defined in terms of **tuples** and **attributes**.
 
-![](assets/Relational_database_terms.svg.png){fig-align="center" width=400}
+![](assets/Relational_database_terms.png){fig-align="center" width=400}
 
 Formally:
 
@@ -81,56 +69,36 @@ See Wikiepedia for a complete [syntax](https://en.wikipedia.org/wiki/SQL_syntax)
 
 Add `nycflights13` tables to our sqlite database.
 
-```{python}
+```{sql}
 DROP TABLE IF EXISTS flights
---persist flights
+CREATE TABLE flights AS FROM read_csv('flights.csv')
 ```
 
-- The `DROP TABLE` statement is used to drop an existing table in a database. Note that `flights` is a Python variable here.
-- The `--persist` argument is used to create a new table in our database, using the contents of the provided `DataFrame`.
+The `DROP TABLE` statement is used to drop an existing table in a database. Note that `flights` is a Python variable here.
 
-```{python}
+```{sql}
 DROP TABLE IF EXISTS weather
---persist weather
+CREATE TABLE weather AS FROM read_csv('weather.csv')
 ```
 
-```{python}
+```{sql}
 DROP TABLE IF EXISTS airlines
---persist airlines
+CREATE TABLE airlines AS FROM read_csv('airlines.csv')
+
 ```
 
-```{python}
+```{sql}
 DROP TABLE IF EXISTS airports
---persist airports
+CREATE TABLE airports AS FROM read_csv('airports.csv')
 ```
 
-```{python}
+```{sql}
 DROP TABLE IF EXISTS planes
---persist planes
+CREATE TABLE planes AS FROM read_csv('planes.csv')
 ```
 
-Note that you may use multiple SQL statements inside a single cell, but you will only see any query results from the last of them, so this really only makes sense for statements with no output.
-In the following cell, we list the *name* of every table in our database, `sqlite_master`.
-```{python}
-%
-SELECT 
-    name
-FROM 
-    sqlite_master
-WHERE 
-    type ='table' AND 
-    name NOT LIKE 'sqlite_%'
-```
 
-If you replace `name` above with `*`, you will be able to see every column in the database *schema*.
-
-- `type` : `index` or `table`.
-- `name` : `index` or `table` name
-- `tbl_name` : Name of the `table`
-- `rootpage` : internal information to SQLite.
-- `sql` : The SQL statement which would create the given table.
-
-## `SELECT` statement
+## `SELECT` clause
 
 ```
 SELECT columns or computations
@@ -142,41 +110,88 @@ SELECT columns or computations
   LIMIT offset, count;
 ```
 
-```{python}
+```{sql}
 # All columns from table `flights`
 SELECT * FROM flights
 ```
 
-```{python}
+```{sql}
 # First five records from table `flights` 
 SELECT * FROM flights LIMIT 5
 ```
 
-```{python}
+```{sql}
 # All columns from table `flights` by ascending value of `arr_delay`
 SELECT * FROM flights ORDER BY arr_delay;
 ```
 
-```{python}
+```{sql}
 # by descending value of `arr_delay`
 SELECT * FROM flights ORDER BY arr_delay DESC;
 ```
 
-```{python}
+```{sql}
 # worst arrival delayed 10 flights
 SELECT * FROM flights ORDER BY arr_delay DESC LIMIT 10
 ```
 
-```{python}
+```{sql}
 SELECT origin, dest, arr_delay, dep_delay
   FROM flights
   WHERE arr_delay > 120 AND dep_delay <= 0;
 ```
 
-The following is an example that performs computations:
 
-```{python}
-%
+## `WHERE` clause
+
+```
+WHERE condition(s)
+```
+
+Used to filter data and applies *before* an aggregation.
+
+- Supports comparison operators, arithmetic expressions, logical operations, and `NULL` values.
+- Multiple conditions can be specified using `AND` and `OR` for conjunctions.
+- Check for equality with `=` operator; other comparison operators match their usual semantics.
+- You can work with numeric formats directly: `arr_delay > 120` and `arr_delay > 120.0` both work.
+- Comparisons involving strings require quotes; e.g. `origin = 'LGA'`.
+
+```{sql}
+SELECT *
+  FROM flights
+  WHERE dest = LAX
+  LIMIT 5;
+```
+
+```{sql}
+SELECT *
+  FROM flights
+  WHERE carrier = UA AND month >= 10
+  LIMIT 5;
+```
+
+```{sql}
+SELECT *
+  FROM flights
+  WHERE dep_delay IS NULL OR arr_delay IS NULL;
+```
+
+```{sql}
+SELECT *
+  FROM flights
+  WHERE dep_delay IS NOT NULL AND arr_delay IS NOT NULL;
+```
+
+## `GROUP BY` clause
+
+```
+GROUP BY identifier(s)
+```
+
+Intended for aggregation operations.
+The following is an example that performs a few basic computations:
+
+```{sql}
 SELECT distance, air_time, distance/air_time AS speed 
   FROM flights
   ORDER BY speed DESC LIMIT 10;
@@ -186,7 +201,7 @@ SELECT distance, air_time, distance/air_time AS speed
 - Pre-aggregation selection with `WHERE`
 - Post-aggregation selection with `HAVING`
 
-```{python}
+```{sql}
 SELECT dest, AVG(arr_delay) AS mean_arr_delay 
   FROM flights
   WHERE arr_delay > 0
@@ -194,10 +209,7 @@ SELECT dest, AVG(arr_delay) AS mean_arr_delay
   HAVING mean_arr_delay > 60;
 ```
 
-
-## `JOIN` statement
-
-::: {.markdown .cell}
+## `JOIN` clause
 
 ```
 SELECT * FROM x INNER JOIN y USING (z)
@@ -206,22 +218,18 @@ SELECT * FROM x RIGHT OUTER JOIN y USING (z)
 SELECT * FROM x FULL OUTER JOIN y USING (z)
 ```
 
-:::
-
 The `USING (z)` clause can be replaced by
 
 - The `ON x.z == y.z` clause, which allow different key column names, and records (from right table) will be filtered before joining
 - The `WHERE x.z == y.z` clause, where records will be filtered after join has taken place.
 
-```{python}
-%
+```{sql}
 SELECT year, month, day, carrier, flight
   FROM flights INNER JOIN airlines
   USING(carrier);
 ```
 
-```{python}
-
+```{sql}
 SELECT year, month, day, carrier, flight, origin, dest
   FROM flights
   INNER JOIN airports
@@ -230,207 +238,55 @@ SELECT year, month, day, carrier, flight, origin, dest
     AND airports.tz <= -8;
 ```
 
+## Example: Combining `flights` and `weather`
 
-## `SELECT` statement
+Our goal is to derive a table to help correlate daily weather patterns with flight delays.
+To accomplish this, we:
 
-```
-SELECT * 
-  FROM flights;
-```
+1. Obtain a daily summary of the hourly `weather` data. We will just use the maximum precipitation (`precip`).
+2. Save the weather summary as a new `daily` table.
+3. Merge `flights` and `daily`.
 
-```{python}
-flights
-```
-
-``` 
-SELECT origin, dest
-  FROM flights
-  LIMIT 5;
+```{sql}
+SELECT origin, month, day, MAX(precip) as precip
+  FROM weather
+  GROUP BY origin, month, day
 ```
 
-```{python}
-flights[['origin', 'dest']].head(5)
+This creates a small table in which `precip` is summarized over a 24-hour window for each day in the data. We don't include year since the data are all from 2013.
+
+The query above merely retrieves the table.
+We need to save it as a separate object in our database
+Composing a `CREATE TABLE` statement with the `SELECT` statement accomplishes this:
+
+```{sql}
+CREATE TABLE daily AS
+  SELECT origin, month, day, MAX(precip) as precip
+    FROM weather
+    GROUP BY origin, month, day
+    ORDER BY month, day
 ```
 
-```
-SELECT * 
-  FROM flights 
-  ORDER BY arr_delay DESC 
-  LIMIT 10;
-```
+Both tables have similar names so the merge operation can be done with a `LEFT JOIN`:
 
-```{python}
-flights.nlargest(10, columns='arr_delay')
-```
-
-```{python}
-flights.sort_values(['arr_delay'], ascending=False).head(10)
-```
-
-
-## `WHERE` statement
-
-```
+```{sql}
 SELECT *
   FROM flights
-  WHERE dest = LAX
-  LIMIT 5;
+  LEFT OUTER JOIN daily
+  USING (origin, month, day)
 ```
 
-```{python}
-flights[ flights['dest'] == 'LAX' ].head(5)
-```
+- The `LEFT JOIN`, as written, keeps rows from the `flights` table.
+    + If weather information is missing for a particular flight, then the new attributes are populated with `NULL` values.
+- An `INNER JOIN` may silently drop flights without any matching weather data.
+    + This may be what we want in the end, but it is good practice to check the dropped values first.
 
-```
-SELECT *
-  FROM flights
-  WHERE carrier = UA AND month >= 10
-  LIMIT 5;
-```
+The result can be exported as follows:
 
-```{python}
-flights [ (flights['carrier'] == 'UA') & (flights['month'] >= 10) ].head(5)
+```{sql}
+COPY (
+  SELECT *
+    FROM flights LEFT OUTER JOIN daily
+    USING (origin)
+) TO 'output.csv' (HEADER, DELIMITER ',')
 ```
-
-```
-SELECT *
-  FROM flights
-  WHERE dep_delay IS NULL OR arr_delay IS NULL;
-```
-
-`NULL` checking is done using the Pandas `notnull()` and `isnull()` functions.
-
-```{python}
-flights[ flights['dep_delay'].isnull() | flights['arr_delay'].isnull() ]
-```
-
-```
-SELECT *
-  FROM flights
-  WHERE dep_delay IS NOT NULL AND arr_delay IS NOT NULL;
-```
-
-```{python}
-flights[ flights['dep_delay'].notnull() & flights['arr_delay'].notnull() ]
-```
-
-
-## `GROUPBY` statement
-
-```
-SELECT count(*)
-  FROM flights
-  GROUP BY dest
-```
-
-```{python}
-flights.groupby('dest').size()
-```
-
-Notice that in the pandas code we used `size()` and not `count()`. This is because `count()` applies the function to each column, returning the number of not null records within each.
-
-```{python}
-flights.groupby('dest').count()
-```
-
-```
-SELECT dest, AVG(arr_delay)
-  FROM flights
-  GROUP BY dest
-```
-
-```{python}
-flights.groupby('dest').agg({'arr_delay': np.mean})
-```
-
-```{python}
-flights.groupby('dest').agg({'arr_delay': np.mean}).reset_index()
-```
-
-```{python}
-flights.groupby('dest') \
-  .agg({'arr_delay': np.mean}) \
-  .reset_index() \
-  .sort_values('arr_delay', ascending = 0)
-```
-
-```{python}
-flights.groupby('dest').mean(numeric_only = True)
-```
-
-## `JOIN` statement
-
-```
-SELECT * FROM x INNER JOIN y USING (z)
-SELECT * FROM x LEFT OUTER JOIN y USING (z)
-SELECT * FROM x RIGHT OUTER JOIN y USING (z)
-SELECT * FROM x FULL OUTER JOIN y USING (z)
-```
-
-See [this](https://pandas.pydata.org/pandas-docs/stable/merging.html#database-style-dataframe-joining-merging) page in the documentation.
-
-```{python}
-#| eval: false
-pandas.merge(left, right, how='inner', 
-             on=None, left_on=None, right_on=None,
-             left_index=False, right_index=False, 
-             sort=True) 
-```
-
-```
-SELECT *
-  FROM flights 
-  INNER JOIN airlines
-  USING carrier 
-```
-
-```{python}
-pd.merge(flights, airlines, on='carrier')
-```
-
-```
-SELECT *
-  FROM flights
-  LEFT OUTER JOIN airports
-  ON flights.origin = airports.faa;
-```
-
-```{python}
-pd.merge(flights, airports, how='left', left_on='origin', right_on='faa')
-```
-
-# Examples
-
-```
-SELECT dest, AVG(arr_delay) AS mean_arr_delay 
-  FROM flights
-  WHERE arr_delay > 0
-  GROUP BY dest
-  HAVING mean_arr_delay > 60
-```
-
-```{python}
-grouped = flights [ flights['arr_delay'] > 0 ] \
-            .groupby('dest') \
-            .agg({'arr_delay': np.mean}) \
-            .reset_index() \
-            .rename(columns={'arr_delay':'mean_arr_delay'})
-grouped[ grouped['mean_arr_delay'] > 60 ]
-```
-
-```
-SELECT year, month, day, carrier, flight, origin, dest
-  FROM flights
-  INNER JOIN airports
-  ON flights.dest == airports.faa 
-  WHERE flights.origin == "JFK" AND airports.tz <= -8;
-```
-
-```{python}
-merged = pd.merge(flights, airports, left_on='dest', right_on='faa')
-merged_filtered = merged[ (merged['origin'] == 'JFK') & (merged['tz'] <= -8) ]
-merged_filtered[['year', 'month', 'day', 'carrier', 'flight', 'origin', 'dest']]
-```
-
-Pandas has a `pipe()` function that [makes the code more readable](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.pipe.html
-).
