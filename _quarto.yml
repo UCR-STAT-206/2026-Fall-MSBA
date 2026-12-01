@@ -108,10 +108,9 @@ website:
             href: notes/module09/streamlit.qmd
       - section: Module 10 (Data Technologies)
         contents:
-          - text: Plaintext and Binary Formats
-          - text: Working with Text
-          - text: Manipulation Frameworks for Tabular Data
           - text: Databases, SQL, and DuckDB
+            href: notes/module10/sql.qmd
+          - text: Plaintext and Binary Formats
       - text: "---"
       - section: "Labs"
         contents:
