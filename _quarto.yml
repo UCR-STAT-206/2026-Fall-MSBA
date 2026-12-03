@@ -110,9 +110,9 @@ website:
         contents:
           - text: Databases, SQL, and DuckDB
             href: notes/module10/sql.qmd
-          - text: Plaintext and Binary Formats
           - text: Using Python and DuckDB
             href: notes/module10/online.qmd
+          - text: Plaintext and Binary Formats
       - text: "---"
       - section: "Labs"
         contents:
