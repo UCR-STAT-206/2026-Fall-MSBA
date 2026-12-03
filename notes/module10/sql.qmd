@@ -3,7 +3,6 @@ title: "Introdution to SQL"
 eval: false
 ---
 
-
 ## Goals
 
 1. Introduce SQL and the relational model for databases.

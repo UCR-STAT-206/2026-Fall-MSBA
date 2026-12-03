@@ -1,0 +1,118 @@
+---
+title: "Using Python and DuckDB"
+---
+
+## Installing the Python Wrapper
+
+Assuming you are working in the default environment:
+
+```{bash}
+micromamba install python-duckdb
+```
+
+This allows you to load DuckDB's Python client:
+
+```{python}
+import duckdb
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+```
+
+
+## 1. Creating a persistent database
+
+Interacting with a database through SQL from the Python side requires setting up a **connection**
+
+```{python}
+#| eval: false
+con = duckdb.connect("assets/flights.duckdb") # can add read_only = True
+```
+
+This object allows us to `excecute()` various SQL queries from the Python side.
+A query is simply passed as a `str`.
+
+```{python}
+#| eval: false
+tables = [
+  "flights",
+  "airlines",
+  "weather",
+  "airports",
+  "planes"
+]
+for table in tables:
+  # Build the query
+  query = f"CREATE OR REPLACE TABLE {table} AS FROM read_csv('assets/{table}.csv')"
+
+  # Do input validation to protect against nefarious intents!
+
+  # Execute the query
+  con.execute(query)
+```
+
+Make sure you close the connection. Otherwise, you're wasting system resources.
+
+```{python}
+#| eval: false
+con.close()
+```
+
+## 2. Streaming summary statistics
+
+```{python}
+con = duckdb.connect("assets/flights.duckdb", read_only=True)
+```
+
+The `.df()` method call pulls the result of a query as a `DataFrame` on the Python side.
+
+```{python}
+con.execute("DESCRIBE flights").df()
+```
+
+It may not always be possible to load the result into memory.
+The `.fetch_df_chunk()` method call can be used to pull results in chunks.
+Our example below computes the mean and variance of flight arrival delays in a **streaming** setting.
+
+```{python}
+def merge_stats(n_a, mean_a, m2_a, n_b, mean_b, m2_b):
+    """Combine two summaries (count, mean, sum of squared deviations)."""
+    n = n_a + n_b
+    if n == 0:
+        return 0, 0.0, 0.0
+    delta = mean_b - mean_a
+    mean = mean_a + delta * n_b / n
+    m2 = m2_a + m2_b + delta**2 * n_a * n_b / n
+    return n, mean, m2
+```
+
+```{python}
+n, mean, m2 = 0, 0.0, 0.0
+n_chunks = 0
+
+query = """
+  SELECT arr_delay
+  FROM flights
+  WHERE origin = 'LGA'
+"""
+
+con.execute(query)
+while True:
+    chunk = con.fetch_df_chunk(50)
+    if chunk.empty:
+        break
+    x = chunk["arr_delay"].to_numpy()
+    x = x[~np.isnan(x)]
+    n_b, mean_b = len(x), x.mean()
+    m2_b = ((x - mean_b) ** 2).sum()
+    n, mean, m2 = merge_stats(n, mean, m2, n_b, mean_b, m2_b)
+    n_chunks += 1
+
+print(f"Streamed {n:,} rows in {n_chunks} chunks")
+print(f"mean = {mean:.4f}, variance = {m2 / (n - 1):.4f}")
+```
+
+
+```{python}
+con.close()
+```
