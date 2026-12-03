@@ -61,7 +61,7 @@ con.close()
 ## 2. Streaming summary statistics
 
 ```{python}
-con = duckdb.connect("assets/flights.duckdb", read_only=True)
+con = duckdb.connect("assets/flights.duckdb")
 ```
 
 The `.df()` method call pulls the result of a query as a `DataFrame` on the Python side.
